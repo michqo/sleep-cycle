@@ -1,6 +1,7 @@
 const CYCLE_MINUTES = 90
 const SLEEP_LATENCY_MINUTES = 15
 const CYCLES = [4, 5, 6] as const
+const TIME_INPUT_PATTERN = /^([01]\d|2[0-3]):([0-5]\d)$/
 
 export type SleepCycle = (typeof CYCLES)[number]
 
@@ -13,6 +14,27 @@ export type SleepOption = {
 
 function shiftMinutes(time: Date, minutes: number) {
   return new Date(time.getTime() + minutes * 60_000)
+}
+
+export function parseTimeInput(
+  value: string,
+  now = new Date(),
+  useNextOccurrence = false,
+) {
+  const match = TIME_INPUT_PATTERN.exec(value)
+
+  if (!match) {
+    return null
+  }
+
+  const date = new Date(now)
+  date.setHours(Number(match[1]), Number(match[2]), 0, 0)
+
+  if (useNextOccurrence && date <= now) {
+    date.setDate(date.getDate() + 1)
+  }
+
+  return date
 }
 
 function createOption(

@@ -222,4 +222,3 @@ Open `/calculator` and confirm it redirects to `/`.
 Run: `pnpm test && pnpm lint && pnpm typecheck && pnpm build`
 
 Expected: every command exits 0.
-

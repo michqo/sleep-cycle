@@ -9,6 +9,7 @@ import {
   calculateBedtimes,
   calculateWakeTimes,
   formatSleepTime,
+  parseTimeInput,
   type SleepOption,
 } from "@/lib/sleep"
 
@@ -20,18 +21,6 @@ const modes: { value: Mode; label: string }[] = [
   { value: "bedtime", label: "Set bedtime" },
   { value: "wake-time", label: "Set wake time" },
 ]
-
-function dateFromTime(value: string, useNextOccurrence = false) {
-  const [hours, minutes] = value.split(":").map(Number)
-  const date = new Date()
-  date.setHours(hours, minutes, 0, 0)
-
-  if (useNextOccurrence && date <= new Date()) {
-    date.setDate(date.getDate() + 1)
-  }
-
-  return date
-}
 
 export function SleepCalculator() {
   const [mode, setMode] = useState<Mode>("sleep-now")
@@ -47,12 +36,19 @@ export function SleepCalculator() {
 
   function calculate() {
     if (mode === "wake-time") {
-      setResults(calculateBedtimes(dateFromTime(wakeTime, true)))
+      const parsedWakeTime = parseTimeInput(wakeTime, new Date(), true)
+
+      if (!parsedWakeTime) return
+
+      setResults(calculateBedtimes(parsedWakeTime))
       setResultType("bed")
       return
     }
 
-    const start = mode === "bedtime" ? dateFromTime(bedtime) : new Date()
+    const start = mode === "bedtime" ? parseTimeInput(bedtime) : new Date()
+
+    if (!start) return
+
     setResults(calculateWakeTimes(start))
     setResultType("wake")
   }
@@ -88,7 +84,7 @@ export function SleepCalculator() {
             <TabsTrigger
               key={value}
               value={value}
-              className="!h-auto min-h-11 rounded-md px-1 text-[0.6875rem] leading-none font-medium whitespace-nowrap sm:px-2 sm:text-sm"
+              className="!h-auto min-h-11 rounded-md px-1 text-[0.75rem] leading-none font-medium whitespace-nowrap sm:px-2 sm:text-sm"
             >
               {label}
             </TabsTrigger>
@@ -130,10 +126,10 @@ export function SleepCalculator() {
                 id={inputId}
                 type="time"
                 value={inputValue}
-                onChange={(event) =>
+                onInput={(event) =>
                   isWakeTimeMode
-                    ? setWakeTime(event.target.value)
-                    : setBedtime(event.target.value)
+                    ? setWakeTime(event.currentTarget.value)
+                    : setBedtime(event.currentTarget.value)
                 }
                 className="h-11 w-full rounded-md border border-input bg-background pr-3 pl-10 font-mono text-base outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40"
               />
@@ -144,6 +140,7 @@ export function SleepCalculator() {
         <Button
           type="button"
           onClick={calculate}
+          disabled={mode !== "sleep-now" && !inputValue}
           className="mt-4 h-11 w-full cursor-pointer rounded-md"
         >
           {isWakeTimeMode ? (

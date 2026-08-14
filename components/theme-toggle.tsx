@@ -54,7 +54,7 @@ export function ThemeToggle() {
               key={id}
               onClick={() => setTheme(id)}
               className={cn(
-                "relative min-h-10 cursor-pointer px-3 py-2.5 text-xs",
+                "relative min-h-11 cursor-pointer px-3 py-2.5 text-xs",
                 isActive
                   ? "bg-primary/10 text-foreground"
                   : "text-muted-foreground hover:bg-muted/40 hover:text-foreground",

@@ -83,12 +83,12 @@ export function SleepCalculator() {
       </div>
 
       <Tabs value={mode} onValueChange={changeMode}>
-        <TabsList className="grid h-auto w-full grid-cols-3 rounded-lg bg-muted/80 p-1">
+        <TabsList className="grid !h-auto w-full grid-cols-3 rounded-lg bg-muted/80 p-1">
           {modes.map(({ value, label }) => (
             <TabsTrigger
               key={value}
               value={value}
-              className="min-h-11 rounded-md px-2 text-xs font-medium whitespace-normal sm:text-sm"
+              className="!h-auto min-h-11 rounded-md px-1 text-[0.6875rem] leading-none font-medium whitespace-nowrap sm:px-2 sm:text-sm"
             >
               {label}
             </TabsTrigger>

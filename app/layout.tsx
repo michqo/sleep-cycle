@@ -1,21 +1,24 @@
-import { Geist_Mono, Inter } from "next/font/google"
-import type { Metadata } from 'next'
+import type { Metadata } from "next"
+import { Inter, JetBrains_Mono } from "next/font/google"
+
+import { ThemeProvider } from "@/components/theme-provider"
 
 import "./globals.css"
-import { LayoutTransition } from "@/components/layout-transition"
-import { ThemeProvider } from "@/components/theme-provider"
-import { cn } from "@/lib/utils";
 
-const inter = Inter({subsets:['latin'],variable:'--font-sans'})
-
-const fontMono = Geist_Mono({
+const inter = Inter({
   subsets: ["latin"],
-  variable: "--font-mono",
+  variable: "--font-inter",
+})
+
+const jetBrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains-mono",
 })
 
 export const metadata: Metadata = {
-  title: 'SleepCycle - Optimize Your Sleep',
-  description: 'Calculate the perfect bedtime and wake-up time based on 90-minute sleep cycles for optimal rest'
+  title: "miqal / sleep",
+  description:
+    "A local sleep-cycle calculator for finding practical bedtimes and wake times.",
 }
 
 export default function RootLayout({
@@ -27,12 +30,10 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={cn("antialiased", fontMono.variable, "font-sans", inter.variable)}
+      className={`${inter.variable} ${jetBrainsMono.variable} antialiased`}
     >
       <body>
-        <ThemeProvider>
-          <LayoutTransition>{children}</LayoutTransition>
-        </ThemeProvider>
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   )

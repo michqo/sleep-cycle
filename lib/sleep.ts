@@ -9,7 +9,6 @@ export type SleepOption = {
   time: Date
   cycles: SleepCycle
   hours: number
-  recommended: boolean
 }
 
 function shiftMinutes(time: Date, minutes: number) {
@@ -48,12 +47,7 @@ function createOption(
     time: shiftMinutes(referenceTime, direction * totalMinutes),
     cycles,
     hours: (cycles * CYCLE_MINUTES) / 60,
-    recommended: isRecommendedCycle(cycles),
   }
-}
-
-export function isRecommendedCycle(cycles: number) {
-  return cycles === 5 || cycles === 6
 }
 
 export function calculateWakeTimes(start: Date): SleepOption[] {

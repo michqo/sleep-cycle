@@ -4,7 +4,6 @@ import {
   calculateBedtimes,
   calculateWakeTimes,
   formatSleepTime,
-  isRecommendedCycle,
   parseTimeInput,
 } from "./sleep"
 
@@ -60,12 +59,6 @@ describe("calculateBedtimes", () => {
       [14, 23, 15],
       [14, 21, 45],
     ])
-  })
-})
-
-describe("cycle metadata", () => {
-  it("recommends only five and six cycles", () => {
-    expect([4, 5, 6].map(isRecommendedCycle)).toEqual([false, true, true])
   })
 })
 

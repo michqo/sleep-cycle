@@ -47,7 +47,7 @@ export default function HomePage() {
 
         <aside
           aria-labelledby="method-title"
-          className="rounded-lg border border-border/70 bg-background/60 px-4 py-3"
+          className="border-t border-border/70 pt-4"
         >
           <h2
             id="method-title"

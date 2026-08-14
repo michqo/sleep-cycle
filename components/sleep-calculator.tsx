@@ -64,19 +64,11 @@ export function SleepCalculator() {
   return (
     <section
       aria-labelledby="calculator-title"
-      className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-sm backdrop-blur-sm sm:p-5"
+      className="rounded-xl border border-border/80 bg-card p-4 shadow-sm sm:p-5"
     >
-      <div className="mb-4 flex items-start justify-between gap-4">
-        <div>
-          <p className="font-mono text-[0.6875rem] tracking-[0.16em] text-primary uppercase">
-            Calculator
-          </p>
-          <h2 id="calculator-title" className="mt-1 text-lg font-semibold">
-            Choose a starting point
-          </h2>
-        </div>
-        <AlarmClock aria-hidden="true" className="mt-1 size-5 text-primary" />
-      </div>
+      <h2 id="calculator-title" className="mb-4 text-lg font-semibold">
+        Choose a starting point
+      </h2>
 
       <Tabs value={mode} onValueChange={changeMode}>
         <TabsList className="grid !h-auto w-full grid-cols-3 rounded-lg bg-muted/80 p-1">
@@ -92,7 +84,7 @@ export function SleepCalculator() {
         </TabsList>
       </Tabs>
 
-      <div className="mt-4 rounded-lg border border-border/70 bg-background/70 p-4">
+      <div className="mt-4">
         {mode === "sleep-now" ? (
           <div className="flex items-center gap-3">
             <span className="grid size-10 shrink-0 place-items-center rounded-md bg-primary/10 text-primary">
@@ -169,11 +161,11 @@ export function SleepCalculator() {
               </span>
             </div>
 
-            <div className="grid gap-2">
+            <div>
               {results.map((result) => (
                 <div
                   key={result.cycles}
-                  className="flex min-h-16 items-center justify-between gap-4 rounded-lg border border-border/70 bg-background/65 px-3 py-2.5 transition-colors hover:border-primary/40"
+                  className="flex min-h-16 items-center justify-between gap-4 border-t border-border/70 py-3 first:border-t-0"
                 >
                   <div>
                     <p className="font-mono text-xl font-semibold tracking-tight tabular-nums">
@@ -183,16 +175,9 @@ export function SleepCalculator() {
                       {result.hours} hours asleep
                     </p>
                   </div>
-                  <div className="text-right">
-                    <p className="font-mono text-xs text-foreground">
-                      {result.cycles} cycles
-                    </p>
-                    {result.recommended ? (
-                      <span className="mt-1 inline-flex rounded-full bg-primary/10 px-2 py-0.5 text-[0.625rem] font-medium tracking-wide text-primary uppercase">
-                        Recommended
-                      </span>
-                    ) : null}
-                  </div>
+                  <p className="font-mono text-xs text-muted-foreground">
+                    {result.cycles} cycles
+                  </p>
                 </div>
               ))}
             </div>

@@ -5,7 +5,25 @@ import {
   calculateWakeTimes,
   formatSleepTime,
   isRecommendedCycle,
+  parseTimeInput,
 } from "./sleep"
+
+describe("parseTimeInput", () => {
+  it("rejects an empty time value", () => {
+    expect(parseTimeInput("", new Date(2026, 7, 14, 20, 0))).toBeNull()
+  })
+
+  it("uses the next occurrence when the requested time has passed", () => {
+    const result = parseTimeInput("07:00", new Date(2026, 7, 14, 20, 0), true)
+
+    expect(result).not.toBeNull()
+    expect([
+      result?.getDate(),
+      result?.getHours(),
+      result?.getMinutes(),
+    ]).toEqual([15, 7, 0])
+  })
+})
 
 describe("calculateWakeTimes", () => {
   it("returns four through six cycles with 15 minutes of latency", () => {

@@ -28,19 +28,19 @@ export function ThemeToggle() {
       <DropdownMenuTrigger asChild>
         <Button
           variant="secondary"
-          size="icon-sm"
+          size="icon-lg"
           aria-label="Toggle theme"
-          className="relative cursor-pointer overflow-hidden"
+          className="relative size-11 cursor-pointer overflow-hidden rounded-md"
         >
           <Sun
             className={cn(
-              "relative z-10 h-4 w-4 transition-all duration-300",
+              "relative z-10 h-4 w-4",
               resolvedTheme === "dark" ? "scale-0 rotate-90 opacity-0" : "scale-100 rotate-0 opacity-100",
             )}
           />
           <Moon
             className={cn(
-              "absolute z-10 h-4 w-4 transition-all duration-300",
+              "absolute z-10 h-4 w-4",
               resolvedTheme === "dark" ? "scale-100 rotate-0 opacity-100" : "scale-0 -rotate-90 opacity-0",
             )}
           />
@@ -54,7 +54,7 @@ export function ThemeToggle() {
               key={id}
               onClick={() => setTheme(id)}
               className={cn(
-                "relative cursor-pointer px-3 py-2.5 text-xs transition-colors",
+                "relative min-h-10 cursor-pointer px-3 py-2.5 text-xs",
                 isActive
                   ? "bg-primary/10 text-foreground"
                   : "text-muted-foreground hover:bg-muted/40 hover:text-foreground",
@@ -71,7 +71,7 @@ export function ThemeToggle() {
               <span className="flex-1">{label}</span>
               <Check
                 className={cn(
-                  "h-3.5 w-3.5 transition-opacity",
+                  "h-3.5 w-3.5",
                   isActive ? "opacity-100" : "opacity-0",
                 )}
               />

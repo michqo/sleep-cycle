@@ -1,315 +1,207 @@
 "use client"
 
 import { useState } from "react"
-import { AnimatePresence, motion } from "motion/react"
+import { AlarmClock, BedDouble, Moon, Sunrise } from "lucide-react"
+
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { Clock, Sun, Moon, Bed, AlarmClock, Sparkles } from "lucide-react"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import {
+  calculateBedtimes,
+  calculateWakeTimes,
+  formatSleepTime,
+  type SleepOption,
+} from "@/lib/sleep"
 
-const CYCLE_DURATION = 90 // minutes
-const TIME_TO_FALL_ASLEEP = 15 // minutes
+type Mode = "sleep-now" | "bedtime" | "wake-time"
+type ResultType = "wake" | "bed"
 
-const transition = {
-  duration: 0.28,
-  ease: [0.22, 1, 0.36, 1] as const,
-}
+const modes: { value: Mode; label: string }[] = [
+  { value: "sleep-now", label: "Sleep now" },
+  { value: "bedtime", label: "Set bedtime" },
+  { value: "wake-time", label: "Set wake time" },
+]
 
-const panelVariants = {
-  initial: { opacity: 0, y: 8 },
-  animate: { opacity: 1, y: 0 },
-  exit: { opacity: 0, y: -8 },
-}
+function dateFromTime(value: string, useNextOccurrence = false) {
+  const [hours, minutes] = value.split(":").map(Number)
+  const date = new Date()
+  date.setHours(hours, minutes, 0, 0)
 
-const resultsContainerVariants = {
-  initial: { opacity: 0, y: 10 },
-  animate: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      ...transition,
-      staggerChildren: 0.06,
-      delayChildren: 0.04,
-    },
-  },
-  exit: { opacity: 0, y: -10 },
-}
-
-const resultItemVariants = {
-  initial: { opacity: 0, y: 12, scale: 0.98 },
-  animate: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition,
-  },
-}
-
-function formatTime(date: Date): string {
-  return date.toLocaleTimeString("en-US", {
-    hour: "numeric",
-    minute: "2-digit",
-    hour12: true,
-  })
-}
-
-function addMinutes(date: Date, minutes: number): Date {
-  return new Date(date.getTime() + minutes * 60000)
-}
-
-function subtractMinutes(date: Date, minutes: number): Date {
-  return new Date(date.getTime() - minutes * 60000)
-}
-
-function calculateWakeUpTimes(bedtime: Date): { time: Date; cycles: number; hours: number }[] {
-  const results = []
-  const fallAsleepTime = addMinutes(bedtime, TIME_TO_FALL_ASLEEP)
-  
-  for (let cycles = 4; cycles <= 6; cycles++) {
-    const sleepDuration = cycles * CYCLE_DURATION
-    const wakeTime = addMinutes(fallAsleepTime, sleepDuration)
-    results.push({
-      time: wakeTime,
-      cycles,
-      hours: sleepDuration / 60,
-    })
+  if (useNextOccurrence && date <= new Date()) {
+    date.setDate(date.getDate() + 1)
   }
-  
-  return results
-}
 
-function calculateBedtimes(wakeTime: Date): { time: Date; cycles: number; hours: number }[] {
-  const results = []
-  
-  for (let cycles = 6; cycles >= 4; cycles--) {
-    const sleepDuration = cycles * CYCLE_DURATION + TIME_TO_FALL_ASLEEP
-    const bedTime = subtractMinutes(wakeTime, sleepDuration)
-    results.push({
-      time: bedTime,
-      cycles,
-      hours: (cycles * CYCLE_DURATION) / 60,
-    })
-  }
-  
-  return results
-}
-
-function calculateSleepNow(): { time: Date; cycles: number; hours: number }[] {
-  const now = new Date()
-  return calculateWakeUpTimes(now)
+  return date
 }
 
 export function SleepCalculator() {
-  const [activeTab, setActiveTab] = useState("sleep-now")
-  const [bedtimeInput, setBedtimeInput] = useState("22:00")
-  const [wakeTimeInput, setWakeTimeInput] = useState("07:00")
-  const [results, setResults] = useState<{ time: Date; cycles: number; hours: number }[] | null>(null)
-  const [resultType, setResultType] = useState<"wake" | "bed">("wake")
+  const [mode, setMode] = useState<Mode>("sleep-now")
+  const [bedtime, setBedtime] = useState("22:00")
+  const [wakeTime, setWakeTime] = useState("07:00")
+  const [results, setResults] = useState<SleepOption[] | null>(null)
+  const [resultType, setResultType] = useState<ResultType>("wake")
 
-  const handleSleepNow = () => {
-    setResults(calculateSleepNow())
-    setResultType("wake")
+  function changeMode(value: string) {
+    setMode(value as Mode)
+    setResults(null)
   }
 
-  const handleCalculateFromBedtime = () => {
-    const [hours, minutes] = bedtimeInput.split(":").map(Number)
-    const bedtime = new Date()
-    bedtime.setHours(hours, minutes, 0, 0)
-    setResults(calculateWakeUpTimes(bedtime))
-    setResultType("wake")
-  }
-
-  const handleCalculateFromWakeTime = () => {
-    const [hours, minutes] = wakeTimeInput.split(":").map(Number)
-    const wakeTime = new Date()
-    wakeTime.setHours(hours, minutes, 0, 0)
-    // If wake time is before current time, assume next day
-    if (wakeTime < new Date()) {
-      wakeTime.setDate(wakeTime.getDate() + 1)
+  function calculate() {
+    if (mode === "wake-time") {
+      setResults(calculateBedtimes(dateFromTime(wakeTime, true)))
+      setResultType("bed")
+      return
     }
-    setResults(calculateBedtimes(wakeTime))
-    setResultType("bed")
+
+    const start = mode === "bedtime" ? dateFromTime(bedtime) : new Date()
+    setResults(calculateWakeTimes(start))
+    setResultType("wake")
   }
+
+  const isWakeTimeMode = mode === "wake-time"
+  const inputId = isWakeTimeMode ? "wake-time" : "bedtime"
+  const inputValue = isWakeTimeMode ? wakeTime : bedtime
+  const inputLabel = isWakeTimeMode ? "Wake time" : "Bedtime"
+  const actionLabel = isWakeTimeMode
+    ? "Calculate bedtimes"
+    : "Calculate wake times"
 
   return (
-    <Card className="bg-card border-border">
-      <CardHeader className="text-center pb-2">
-        <CardTitle className="text-foreground flex items-center justify-center gap-2">
-          <Clock className="h-5 w-5 text-primary" />
-          Calculate Your Sleep
-        </CardTitle>
-        <CardDescription>
-          Choose how you want to calculate your optimal sleep times
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-3 mb-6">
-            <TabsTrigger value="sleep-now" className="gap-2 text-xs sm:text-sm">
-              <Bed className="h-4 w-4 hidden sm:block" />
-              Sleep Now
-            </TabsTrigger>
-            <TabsTrigger value="bedtime" className="gap-2 text-xs sm:text-sm">
-              <Moon className="h-4 w-4 hidden sm:block" />
-              Set Bedtime
-            </TabsTrigger>
-            <TabsTrigger value="wake-time" className="gap-2 text-xs sm:text-sm">
-              <Sun className="h-4 w-4 hidden sm:block" />
-              Set Wake Time
-            </TabsTrigger>
-          </TabsList>
+    <section
+      aria-labelledby="calculator-title"
+      className="rounded-xl border border-border/80 bg-card/90 p-4 shadow-sm backdrop-blur-sm sm:p-5"
+    >
+      <div className="mb-4 flex items-start justify-between gap-4">
+        <div>
+          <p className="font-mono text-[0.6875rem] tracking-[0.16em] text-primary uppercase">
+            Calculator
+          </p>
+          <h2 id="calculator-title" className="mt-1 text-lg font-semibold">
+            Choose a starting point
+          </h2>
+        </div>
+        <AlarmClock aria-hidden="true" className="mt-1 size-5 text-primary" />
+      </div>
 
-          <TabsContent value="sleep-now" className="space-y-6">
-            <motion.div
-              variants={panelVariants}
-              initial="initial"
-              animate="animate"
-              exit="exit"
-              transition={transition}
-              className="rounded-lg bg-secondary px-4 py-8 text-center"
+      <Tabs value={mode} onValueChange={changeMode}>
+        <TabsList className="grid h-auto w-full grid-cols-3 rounded-lg bg-muted/80 p-1">
+          {modes.map(({ value, label }) => (
+            <TabsTrigger
+              key={value}
+              value={value}
+              className="min-h-11 rounded-md px-2 text-xs font-medium whitespace-normal sm:text-sm"
             >
-              <Bed className="h-12 w-12 text-primary mx-auto mb-4" />
-              <h3 className="text-lg font-medium text-foreground mb-2">
-                Going to Sleep Now?
-              </h3>
-              <p className="text-muted-foreground text-sm mb-6">
-                {"We'll calculate the best times for you to wake up"}
-              </p>
-              <Button onClick={handleSleepNow} className="gap-2">
-                <AlarmClock className="h-4 w-4" />
-                Calculate Wake Times
-              </Button>
-            </motion.div>
-          </TabsContent>
+              {label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
 
-          <TabsContent value="bedtime" className="space-y-6">
-            <motion.div
-              variants={panelVariants}
-              initial="initial"
-              animate="animate"
-              exit="exit"
-              transition={transition}
-              className="rounded-lg bg-secondary px-4 py-8 text-center"
-            >
-              <Moon className="h-12 w-12 text-primary mx-auto mb-4" />
-              <h3 className="text-lg font-medium text-foreground mb-2">
-                When Do You Want to Sleep?
-              </h3>
-              <p className="text-muted-foreground text-sm mb-6">
-                {"Set your preferred bedtime and we'll find the optimal wake times"}
+      <div className="mt-4 rounded-lg border border-border/70 bg-background/70 p-4">
+        {mode === "sleep-now" ? (
+          <div className="flex items-center gap-3">
+            <span className="grid size-10 shrink-0 place-items-center rounded-md bg-primary/10 text-primary">
+              <BedDouble aria-hidden="true" className="size-5" />
+            </span>
+            <div>
+              <p className="text-sm font-medium">Ready to sleep?</p>
+              <p className="text-xs leading-5 text-muted-foreground">
+                Start from the current time on this device.
               </p>
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                <input
-                  type="time"
-                  value={bedtimeInput}
-                  onChange={(e) => setBedtimeInput(e.target.value)}
-                  className="px-4 py-2 rounded-lg bg-background border border-border text-foreground text-lg focus:outline-none focus:ring-2 focus:ring-primary"
+            </div>
+          </div>
+        ) : (
+          <div className="grid gap-2">
+            <label htmlFor={inputId} className="text-sm font-medium">
+              {inputLabel}
+            </label>
+            <div className="relative">
+              {isWakeTimeMode ? (
+                <Sunrise
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
                 />
-                <Button onClick={handleCalculateFromBedtime} className="gap-2">
-                  <AlarmClock className="h-4 w-4" />
-                  Calculate Wake Times
-                </Button>
-              </div>
-            </motion.div>
-          </TabsContent>
-
-          <TabsContent value="wake-time" className="space-y-6">
-            <motion.div
-              variants={panelVariants}
-              initial="initial"
-              animate="animate"
-              exit="exit"
-              transition={transition}
-              className="rounded-lg bg-secondary px-4 py-8 text-center"
-            >
-              <Sun className="h-12 w-12 text-primary mx-auto mb-4" />
-              <h3 className="text-lg font-medium text-foreground mb-2">
-                When Do You Need to Wake Up?
-              </h3>
-              <p className="text-muted-foreground text-sm mb-6">
-                {"Set your wake-up time and we'll calculate when to go to bed"}
-              </p>
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                <input
-                  type="time"
-                  value={wakeTimeInput}
-                  onChange={(e) => setWakeTimeInput(e.target.value)}
-                  className="px-4 py-2 rounded-lg bg-background border border-border text-foreground text-lg focus:outline-none focus:ring-2 focus:ring-primary"
+              ) : (
+                <Moon
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
                 />
-                <Button onClick={handleCalculateFromWakeTime} className="gap-2">
-                  <Bed className="h-4 w-4" />
-                  Calculate Bedtimes
-                </Button>
-              </div>
-            </motion.div>
-          </TabsContent>
-        </Tabs>
+              )}
+              <input
+                id={inputId}
+                type="time"
+                value={inputValue}
+                onChange={(event) =>
+                  isWakeTimeMode
+                    ? setWakeTime(event.target.value)
+                    : setBedtime(event.target.value)
+                }
+                className="h-11 w-full rounded-md border border-input bg-background pr-3 pl-10 font-mono text-base outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40"
+              />
+            </div>
+          </div>
+        )}
 
-        {/* Results */}
-        <AnimatePresence mode="wait">
-          {results && (
-            <motion.div
-              key={`${resultType}-${results[0]?.time.getTime() ?? "none"}`}
-              className="mt-8"
-              variants={resultsContainerVariants}
-              initial="initial"
-              animate="animate"
-              exit="exit"
-            >
-              <motion.div className="mb-4 flex items-center gap-2" variants={resultItemVariants}>
-                <Sparkles className="h-5 w-5 text-primary" />
-                <h3 className="text-lg font-semibold text-foreground">
-                  {resultType === "wake" ? "Optimal Wake-Up Times" : "Optimal Bedtimes"}
-                </h3>
-              </motion.div>
-              <motion.div className="grid gap-3" variants={resultsContainerVariants}>
-                {results.map((result, index) => (
-                  <motion.div
-                    key={index}
-                    variants={resultItemVariants}
-                    className={`flex items-center justify-between rounded-lg border p-4 transition-colors ${
-                      result.cycles === 5 || result.cycles === 6
-                        ? "bg-primary/10 border-primary/30"
-                        : "bg-secondary border-border"
-                    }`}
-                  >
-                    <div className="flex items-center gap-4">
-                      <div className="h-10 w-10 rounded-full bg-primary/20 flex items-center justify-center">
-                        {resultType === "wake" ? (
-                          <Sun className="h-5 w-5 text-primary" />
-                        ) : (
-                          <Moon className="h-5 w-5 text-primary" />
-                        )}
-                      </div>
-                      <div>
-                        <p className="text-xl font-bold text-foreground">
-                          {formatTime(result.time)}
-                        </p>
-                        <p className="text-sm text-muted-foreground">
-                          {result.hours} hours of sleep
-                        </p>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-sm font-medium text-foreground">
-                        {result.cycles} cycles
-                      </p>
-                      {(result.cycles === 5 || result.cycles === 6) && (
-                        <span className="text-xs px-2 py-0.5 rounded-full bg-primary/20 text-primary">
-                          Recommended
-                        </span>
-                      )}
-                    </div>
-                  </motion.div>
-                ))}
-              </motion.div>
-              <motion.p className="text-xs text-muted-foreground mt-4 text-center" variants={resultItemVariants}>
-                Times include 15 minutes to fall asleep. 5-6 cycles (7.5-9 hours) is optimal for most adults.
-              </motion.p>
-            </motion.div>
+        <Button
+          type="button"
+          onClick={calculate}
+          className="mt-4 h-11 w-full cursor-pointer rounded-md"
+        >
+          {isWakeTimeMode ? (
+            <BedDouble aria-hidden="true" />
+          ) : (
+            <AlarmClock aria-hidden="true" />
           )}
-        </AnimatePresence>
-      </CardContent>
-    </Card>
+          {actionLabel}
+        </Button>
+      </div>
+
+      <div
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        className="mt-4"
+      >
+        {results ? (
+          <div>
+            <div className="mb-2 flex items-baseline justify-between gap-3">
+              <h3 className="text-sm font-semibold">
+                {resultType === "wake" ? "Wake times" : "Bedtimes"}
+              </h3>
+              <span className="font-mono text-[0.6875rem] text-muted-foreground uppercase">
+                Local time
+              </span>
+            </div>
+
+            <div className="grid gap-2">
+              {results.map((result) => (
+                <div
+                  key={result.cycles}
+                  className="flex min-h-16 items-center justify-between gap-4 rounded-lg border border-border/70 bg-background/65 px-3 py-2.5 transition-colors hover:border-primary/40"
+                >
+                  <div>
+                    <p className="font-mono text-xl font-semibold tracking-tight tabular-nums">
+                      {formatSleepTime(result.time)}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {result.hours} hours asleep
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-mono text-xs text-foreground">
+                      {result.cycles} cycles
+                    </p>
+                    {result.recommended ? (
+                      <span className="mt-1 inline-flex rounded-full bg-primary/10 px-2 py-0.5 text-[0.625rem] font-medium tracking-wide text-primary uppercase">
+                        Recommended
+                      </span>
+                    ) : null}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : null}
+      </div>
+    </section>
   )
 }

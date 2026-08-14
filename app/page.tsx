@@ -1,189 +1,70 @@
 import Link from "next/link"
-import { Button } from "@/components/ui/button"
-import {
-  Moon,
-  Clock,
-  Smartphone,
-  ArrowRight,
-  Sparkles,
-  Zap,
-  Target,
-} from "lucide-react"
+import { ArrowUpRight, MoonStar } from "lucide-react"
+
+import { SleepCalculator } from "@/components/sleep-calculator"
 import { ThemeToggle } from "@/components/theme-toggle"
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen bg-background">
-      {/* Navigation */}
-      <nav className="border-b border-border">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
+    <div className="min-h-screen">
+      <header className="sticky top-0 z-50 border-b border-border/70 bg-background/80 backdrop-blur-lg">
+        <div className="mx-auto flex h-14 max-w-3xl items-center justify-between gap-4 px-4 sm:px-6">
+          <Link
+            href="/"
+            className="inline-flex min-h-11 items-center rounded-sm font-mono text-sm font-medium tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          >
+            <span className="text-primary">/</span>miqal / sleep
+          </Link>
+
           <div className="flex items-center gap-2">
-            <Moon className="h-6 w-6 text-primary" />
-            <span className="text-xl font-semibold text-foreground">
-              SleepCycle
-            </span>
-          </div>
-          <div className="flex items-center gap-4">
-            <Link href="/calculator">
-              <Button variant="secondary" size="sm" className="cursor-pointer">
-                Open Calculator
-              </Button>
-            </Link>
+            <a
+              href="https://miqal.xyz"
+              className="inline-flex min-h-11 items-center gap-1 rounded-md px-2.5 font-mono text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              Portfolio
+              <ArrowUpRight aria-hidden="true" className="size-3.5" />
+            </a>
             <ThemeToggle />
           </div>
         </div>
-      </nav>
+      </header>
 
-      {/* Hero Section */}
-      <main className="mx-auto max-w-6xl px-4 py-20">
-        <div className="mx-auto max-w-3xl text-center">
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-1 text-sm text-muted-foreground">
-            <Sparkles className="h-4 w-4 text-primary" />
-            Science-backed sleep optimization
+      <main className="mx-auto grid max-w-3xl gap-6 px-4 py-8 sm:px-6 sm:py-10">
+        <section aria-labelledby="page-title" className="max-w-2xl">
+          <div className="flex items-center gap-2 font-mono text-[0.6875rem] tracking-[0.16em] text-primary uppercase">
+            <MoonStar aria-hidden="true" className="size-3.5" />
+            Local sleep utility
           </div>
-
-          <h1 className="mb-6 text-4xl font-bold text-balance text-foreground md:text-6xl">
-            Wake Up Feeling Refreshed Every Day
+          <h1
+            id="page-title"
+            className="mt-3 text-3xl font-semibold tracking-tight text-balance sm:text-4xl"
+          >
+            Plan sleep around complete cycles.
           </h1>
-
-          <p className="mx-auto mb-8 max-w-2xl text-lg text-pretty text-muted-foreground">
-            Calculate the perfect bedtime and wake-up time based on 90-minute
-            sleep cycles. Stop waking up groggy and start each day energized.
+          <p className="mt-3 max-w-xl text-sm leading-6 text-muted-foreground sm:text-base">
+            Find practical bedtimes or wake times using a simple 90-minute
+            cycle estimate—all calculated on this device.
           </p>
+        </section>
 
-          <div className="flex flex-col justify-center gap-4 sm:flex-row">
-            <Link href="/calculator">
-              <Button size="lg" className="w-full gap-2 sm:w-auto">
-                Start Calculating
-                <ArrowRight className="h-4 w-4" />
-              </Button>
-            </Link>
-          </div>
-        </div>
+        <SleepCalculator />
 
-        {/* Features Grid */}
-        <div className="mt-24 grid gap-6 md:grid-cols-3">
-          <FeatureCard
-            icon={<Clock className="h-6 w-6" />}
-            title="Smart Cycle Calculation"
-            description="Our algorithm calculates optimal sleep times based on 90-minute REM cycles for better rest quality."
-          />
-          <FeatureCard
-            icon={<Zap className="h-6 w-6" />}
-            title="Wake Up Energized"
-            description="Time your wake-up to align with your lightest sleep phase, avoiding that groggy feeling."
-          />
-          <FeatureCard
-            icon={<Target className="h-6 w-6" />}
-            title="Personalized Goals"
-            description="Choose 4-6 complete sleep cycles based on your lifestyle and sleep needs."
-          />
-        </div>
-
-        {/* Mobile App Section */}
-        <div className="mt-32 rounded-2xl border border-border bg-card p-8 md:p-12">
-          <div className="grid items-center gap-8 md:grid-cols-2">
-            <div>
-              <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-1 text-sm text-muted-foreground">
-                <Smartphone className="h-4 w-4" />
-                Coming Soon
-              </div>
-              <h2 className="mb-4 text-3xl font-bold text-balance text-foreground">
-                Sleep Better with Our React Native App
-              </h2>
-              <p className="mb-6 text-pretty text-muted-foreground">
-                Take your sleep optimization on the go. Our mobile app includes
-                smart alarms, sleep tracking, and personalized recommendations
-                to improve your sleep quality over time.
-              </p>
-              <ul className="space-y-3 text-muted-foreground">
-                <li className="flex items-center gap-3">
-                  <div className="h-2 w-2 rounded-full bg-primary" />
-                  Smart alarm that wakes you at optimal times
-                </li>
-                <li className="flex items-center gap-3">
-                  <div className="h-2 w-2 rounded-full bg-primary" />
-                  Sleep quality tracking and insights
-                </li>
-                <li className="flex items-center gap-3">
-                  <div className="h-2 w-2 rounded-full bg-primary" />
-                  Cross-platform sync with web calculator
-                </li>
-              </ul>
-            </div>
-            <div className="flex justify-center">
-              <div className="relative">
-                <div className="flex h-125 w-64 items-center justify-center rounded-[3rem] border-4 border-border bg-secondary">
-                  <div className="p-6 text-center">
-                    <Moon className="mx-auto mb-4 h-16 w-16 text-primary" />
-                    <p className="text-lg font-semibold text-foreground">
-                      SleepCycle
-                    </p>
-                    <p className="mt-2 text-sm text-muted-foreground">
-                      iOS & Android
-                    </p>
-                  </div>
-                </div>
-                <div className="absolute -top-4 -right-4 flex h-20 w-20 items-center justify-center rounded-2xl bg-primary/20">
-                  <Sparkles className="h-8 w-8 text-primary" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* CTA Section */}
-        <div className="mt-24 text-center">
-          <h2 className="mb-4 text-3xl font-bold text-foreground">
-            Ready to Transform Your Sleep?
+        <aside
+          aria-labelledby="method-title"
+          className="rounded-lg border border-border/70 bg-background/60 px-4 py-3"
+        >
+          <h2
+            id="method-title"
+            className="font-mono text-[0.6875rem] tracking-[0.14em] text-foreground uppercase"
+          >
+            Method
           </h2>
-          <p className="mx-auto mb-8 max-w-xl text-muted-foreground">
-            Join those who wake up feeling refreshed and energized
-            every morning.
+          <p className="mt-1.5 text-xs leading-5 text-muted-foreground sm:text-sm">
+            Results estimate 90 minutes per sleep cycle and include an assumed
+            15 minutes to fall asleep. Individual sleep patterns vary.
           </p>
-          <Link href="/calculator">
-            <Button size="lg" className="gap-2">
-              Try the Calculator Now
-              <ArrowRight className="h-4 w-4" />
-            </Button>
-          </Link>
-        </div>
+        </aside>
       </main>
-
-      {/* Footer */}
-      <footer className="mt-24 border-t border-border">
-        <div className="mx-auto max-w-6xl px-4 py-8">
-          <div className="flex flex-col items-start md:items-center justify-between gap-4 md:flex-row">
-            <div className="flex items-center gap-2">
-              <Moon className="h-5 w-5 text-primary" />
-              <span className="font-medium text-foreground">SleepCycle</span>
-            </div>
-            <p className="text-sm text-muted-foreground">
-              Optimize your sleep with science-backed calculations.
-            </p>
-          </div>
-        </div>
-      </footer>
-    </div>
-  )
-}
-
-function FeatureCard({
-  icon,
-  title,
-  description,
-}: {
-  icon: React.ReactNode
-  title: string
-  description: string
-}) {
-  return (
-    <div className="rounded-xl border border-border bg-card p-6 transition-colors hover:border-primary/50">
-      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-primary/20 text-primary">
-        {icon}
-      </div>
-      <h3 className="mb-2 text-lg font-semibold text-foreground">{title}</h3>
-      <p className="text-sm text-muted-foreground">{description}</p>
     </div>
   )
 }

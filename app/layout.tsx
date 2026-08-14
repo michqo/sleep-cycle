@@ -16,9 +16,9 @@ const jetBrainsMono = JetBrains_Mono({
 })
 
 export const metadata: Metadata = {
-  title: "miqal / sleep",
+  title: "Sleep cycle calculator — miqal",
   description:
-    "A local sleep-cycle calculator for finding practical bedtimes and wake times.",
+    "Calculate bedtimes and wake times using 90-minute sleep-cycle estimates.",
 }
 
 export default function RootLayout({

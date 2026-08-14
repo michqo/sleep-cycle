@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { ArrowUpRight, MoonStar } from "lucide-react"
+import { ArrowUpRight } from "lucide-react"
 
 import { SleepCalculator } from "@/components/sleep-calculator"
 import { ThemeToggle } from "@/components/theme-toggle"
@@ -30,20 +30,16 @@ export default function HomePage() {
       </header>
 
       <main className="mx-auto grid max-w-3xl gap-6 px-4 py-8 sm:px-6 sm:py-10">
-        <section aria-labelledby="page-title" className="max-w-2xl">
-          <div className="flex items-center gap-2 font-mono text-[0.6875rem] tracking-[0.16em] text-primary uppercase">
-            <MoonStar aria-hidden="true" className="size-3.5" />
-            Local sleep utility
-          </div>
+        <section aria-labelledby="page-title" className="max-w-xl">
           <h1
             id="page-title"
-            className="mt-3 text-3xl font-semibold tracking-tight text-balance sm:text-4xl"
+            className="text-3xl font-semibold tracking-tight sm:text-4xl"
           >
-            Plan sleep around complete cycles.
+            Sleep cycle calculator
           </h1>
-          <p className="mt-3 max-w-xl text-sm leading-6 text-muted-foreground sm:text-base">
-            Find practical bedtimes or wake times using a simple 90-minute
-            cycle estimate—all calculated on this device.
+          <p className="mt-3 text-sm leading-6 text-muted-foreground sm:text-base">
+            Calculate when to sleep or wake using 90-minute cycles and a
+            15-minute estimate for falling asleep.
           </p>
         </section>
 

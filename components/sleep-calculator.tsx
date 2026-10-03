@@ -4,7 +4,7 @@ import { useState } from "react"
 import { AlarmClock, BedDouble, Moon, Sunrise } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import {
   calculateBedtimes,
   calculateWakeTimes,
@@ -64,13 +64,13 @@ export function SleepCalculator() {
   return (
     <section
       aria-labelledby="calculator-title"
-      className="rounded-xl border border-border/80 bg-card p-4 shadow-sm sm:p-5"
+      className="rounded-xl border border-border bg-card p-4 sm:p-5"
     >
       <h2 id="calculator-title" className="mb-4 text-lg font-semibold">
         Choose a starting point
       </h2>
 
-      <Tabs value={mode} onValueChange={changeMode}>
+      <Tabs value={mode} onValueChange={changeMode} className="gap-0">
         <TabsList className="grid !h-auto w-full grid-cols-3 rounded-lg bg-muted/80 p-1">
           {modes.map(({ value, label }) => (
             <TabsTrigger
@@ -82,108 +82,110 @@ export function SleepCalculator() {
             </TabsTrigger>
           ))}
         </TabsList>
-      </Tabs>
 
-      <div className="mt-4">
-        {mode === "sleep-now" ? (
-          <div className="flex items-center gap-3">
-            <span className="grid size-10 shrink-0 place-items-center rounded-md bg-primary/10 text-primary">
-              <BedDouble aria-hidden="true" className="size-5" />
-            </span>
-            <div>
-              <p className="text-sm font-medium">Ready to sleep?</p>
-              <p className="text-xs leading-5 text-muted-foreground">
-                Start from the current time on this device.
-              </p>
-            </div>
-          </div>
-        ) : (
-          <div className="grid gap-2">
-            <label htmlFor={inputId} className="text-sm font-medium">
-              {inputLabel}
-            </label>
-            <div className="relative">
-              {isWakeTimeMode ? (
-                <Sunrise
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-                />
-              ) : (
-                <Moon
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-                />
-              )}
-              <input
-                id={inputId}
-                type="time"
-                value={inputValue}
-                onInput={(event) =>
-                  isWakeTimeMode
-                    ? setWakeTime(event.currentTarget.value)
-                    : setBedtime(event.currentTarget.value)
-                }
-                className="h-11 w-full rounded-md border border-input bg-background pr-3 pl-10 font-mono text-base outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40"
-              />
-            </div>
-          </div>
-        )}
-
-        <Button
-          type="button"
-          onClick={calculate}
-          disabled={mode !== "sleep-now" && !inputValue}
-          className="mt-4 h-11 w-full cursor-pointer rounded-md"
-        >
-          {isWakeTimeMode ? (
-            <BedDouble aria-hidden="true" />
-          ) : (
-            <AlarmClock aria-hidden="true" />
-          )}
-          {actionLabel}
-        </Button>
-      </div>
-
-      <div
-        role="status"
-        aria-live="polite"
-        aria-atomic="true"
-        className="mt-4"
-      >
-        {results ? (
+        <TabsContent value={mode} className="mt-4">
           <div>
-            <div className="mb-2 flex items-baseline justify-between gap-3">
-              <h3 className="text-sm font-semibold">
-                {resultType === "wake" ? "Wake times" : "Bedtimes"}
-              </h3>
-              <span className="font-mono text-[0.6875rem] text-muted-foreground uppercase">
-                Local time
-              </span>
-            </div>
-
-            <div>
-              {results.map((result) => (
-                <div
-                  key={result.cycles}
-                  className="flex min-h-16 items-center justify-between gap-4 border-t border-border/70 py-3 first:border-t-0"
-                >
-                  <div>
-                    <p className="font-mono text-xl font-semibold tracking-tight tabular-nums">
-                      {formatSleepTime(result.time)}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {result.hours} hours asleep
-                    </p>
-                  </div>
-                  <p className="font-mono text-xs text-muted-foreground">
-                    {result.cycles} cycles
+            {mode === "sleep-now" ? (
+              <div className="flex items-center gap-3">
+                <span className="grid size-10 shrink-0 place-items-center rounded-md bg-primary/10 text-primary">
+                  <BedDouble aria-hidden="true" className="size-5" />
+                </span>
+                <div>
+                  <p className="text-sm font-medium">Ready to sleep?</p>
+                  <p className="text-xs leading-5 text-muted-foreground">
+                    Start from the current time on this device.
                   </p>
                 </div>
-              ))}
-            </div>
+              </div>
+            ) : (
+              <div className="grid gap-2">
+                <label htmlFor={inputId} className="text-sm font-medium">
+                  {inputLabel}
+                </label>
+                <div className="relative">
+                  {isWakeTimeMode ? (
+                    <Sunrise
+                      aria-hidden="true"
+                      className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                    />
+                  ) : (
+                    <Moon
+                      aria-hidden="true"
+                      className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                    />
+                  )}
+                  <input
+                    id={inputId}
+                    type="time"
+                    value={inputValue}
+                    onInput={(event) =>
+                      isWakeTimeMode
+                        ? setWakeTime(event.currentTarget.value)
+                        : setBedtime(event.currentTarget.value)
+                    }
+                    className="h-11 w-full rounded-md border border-input bg-background pr-3 pl-10 font-mono text-base outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring"
+                  />
+                </div>
+              </div>
+            )}
+
+            <Button
+              type="button"
+              onClick={calculate}
+              disabled={mode !== "sleep-now" && !inputValue}
+              className="mt-4 h-11 w-full cursor-pointer rounded-md"
+            >
+              {isWakeTimeMode ? (
+                <BedDouble aria-hidden="true" />
+              ) : (
+                <AlarmClock aria-hidden="true" />
+              )}
+              {actionLabel}
+            </Button>
           </div>
-        ) : null}
-      </div>
+
+          <div
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            className="mt-4"
+          >
+            {results ? (
+              <div>
+                <div className="mb-2 flex items-baseline justify-between gap-3">
+                  <h3 className="text-sm font-semibold">
+                    {resultType === "wake" ? "Wake times" : "Bedtimes"}
+                  </h3>
+                  <span className="font-mono text-[0.6875rem] text-muted-foreground uppercase">
+                    Local time
+                  </span>
+                </div>
+
+                <div>
+                  {results.map((result) => (
+                    <div
+                      key={result.cycles}
+                      className="flex min-h-16 items-center justify-between gap-4 border-t border-border/70 py-3 first:border-t-0"
+                    >
+                      <div>
+                        <p className="font-mono text-xl font-semibold tracking-tight tabular-nums">
+                          {formatSleepTime(result.time)}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {result.hours} hours asleep
+                        </p>
+                      </div>
+                      <p className="font-mono text-xs text-muted-foreground">
+                        {result.cycles} cycles
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+          </div>
+        </TabsContent>
+      </Tabs>
     </section>
   )
 }

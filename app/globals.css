@@ -1,22 +1,13 @@
 @import "tailwindcss";
-@import "@miqal/theme/theme.css";
+@import "@miqal/theme/core.css";
+@import "tw-animate-css";
 @import "shadcn/tailwind.css";
+
+:root {
+  --miqal-font-sans: var(--font-geist-sans);
+  --miqal-font-mono: var(--font-geist-mono);
+}
 
 body {
   min-height: 100vh;
-}
-
-::selection {
-  background: color-mix(in oklab, var(--primary) 24%, transparent);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
 }

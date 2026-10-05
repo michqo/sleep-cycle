@@ -4,6 +4,8 @@ import { useSyncExternalStore } from "react"
 import { Moon, Sun, SunMoon } from "lucide-react"
 import { useTheme } from "next-themes"
 
+import { copy } from "@/lib/copy"
+
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -14,12 +16,13 @@ import {
 } from "@/components/ui/dropdown-menu"
 
 const themes = [
-  { id: "light", label: "Light", Icon: Sun },
-  { id: "dark", label: "Dark", Icon: Moon },
-  { id: "system", label: "System", Icon: SunMoon },
+  { id: "light", Icon: Sun },
+  { id: "dark", Icon: Moon },
+  { id: "system", Icon: SunMoon },
 ] as const
 
-export function ThemeToggle() {
+export function ThemeToggle({ language = "en" }: { language?: "en" | "sk" }) {
+  const t = copy[language]
   const { theme, resolvedTheme, setTheme } = useTheme()
   const mounted = useSyncExternalStore(
     () => () => {},
@@ -34,7 +37,7 @@ export function ThemeToggle() {
         <Button
           variant="ghost"
           size="icon"
-          aria-label="Toggle theme"
+          aria-label={t.theme}
           className="size-11 cursor-pointer rounded-md"
         >
           <TriggerIcon aria-hidden="true" className="size-4" />
@@ -45,14 +48,14 @@ export function ThemeToggle() {
           value={theme ?? "system"}
           onValueChange={setTheme}
         >
-          {themes.map(({ id, label, Icon }) => (
+          {themes.map(({ id, Icon }) => (
             <DropdownMenuRadioItem
               key={id}
               value={id}
               className="min-h-11 cursor-pointer pr-8 pl-3 text-sm data-[state=checked]:bg-accent data-[state=checked]:text-accent-foreground"
             >
               <Icon aria-hidden="true" className="size-4" />
-              {label}
+              {t[id]}
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>

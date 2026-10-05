@@ -18,7 +18,17 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Sleep cycle calculator — miqal",
   description:
-    "Calculate bedtimes and wake times using 90-minute sleep-cycle estimates.",
+    "Estimate bedtimes and wake-up times with a simple, local sleep cycle calculator by miqal.",
+  metadataBase: new URL("https://www.sleep.miqal.xyz"),
+  alternates: { canonical: "/" },
+  openGraph: {
+    title: "Sleep cycle calculator — miqal",
+    description:
+      "Choose a time and calculate bedtimes or wake-up times using estimated sleep cycles.",
+    url: "/",
+    siteName: "miqal / sleep",
+    type: "website",
+  },
 }
 
 export default function RootLayout({

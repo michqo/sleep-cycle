@@ -7,7 +7,11 @@
   --miqal-font-sans: var(--font-geist-sans);
   --miqal-font-mono: var(--font-geist-mono);
 }
-
-body {
-  min-height: 100vh;
-}
+body { min-height: 100vh; }
+html { color-scheme: light; }
+html.dark { color-scheme: dark; }
+.eyebrow { font-family: var(--miqal-font-mono); font-size: 0.625rem; letter-spacing: 0.13em; text-transform: uppercase; color: var(--muted-foreground); }
+.skip-link { position: fixed; top: 1rem; left: 1rem; z-index: 100; transform: translateY(-200%); background: var(--card); padding: .75rem 1rem; border-radius: var(--radius-md); }
+.skip-link:focus { transform: translateY(0); }
+input[type="time"]::-webkit-calendar-picker-indicator { width: 18px; height: 18px; opacity: .55; cursor: pointer; }
+input[type="date"] { min-width: 0; }
